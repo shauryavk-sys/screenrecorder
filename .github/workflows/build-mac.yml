@@ -1,0 +1,40 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:   # run manually from the Actions tab
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest   # Apple Silicon (arm64) runner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build app and DMG
+        run: |
+          chmod +x build_mac.sh
+          SKIP_SELFTEST=1 ./build_mac.sh
+        env:
+          # CI runners cannot grant Screen Recording permission, so the
+          # interactive self-test is skipped there.
+          SKIP_SELFTEST: "1"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenRecorder-mac
+          path: ScreenRecorder-mac.dmg
+          retention-days: 30
+
+      - name: Upload raw app bundle (if DMG step failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenRecorder-app
+          path: dist/ScreenRecorder.app
+          retention-days: 30

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build outputs
+dist/
+build/
+*.spec.bak
+
+# Large local binaries — the build downloads its own FFmpeg
+bin/
+
+# Packaged releases
+*.zip
+*.dmg
+ScreenRecorder.spec
+
+# Test leftovers
+selftest_output.mp4
+win_smoke.mp4
